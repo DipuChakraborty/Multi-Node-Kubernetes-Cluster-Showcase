@@ -1,0 +1,103 @@
+# Kubernetes Cluster Architecture
+
+## Overview
+
+This project demonstrates a multi-node Kubernetes cluster built using kubeadm and Calico CNI networking.
+
+The cluster contains:
+
+- 1 Control Plane node
+- 2 Worker nodes
+- NodePort Service exposure
+- Cross-node Pod communication
+- Traffic distribution across backend Pods
+
+---
+
+# Control Plane
+
+The control plane manages the Kubernetes cluster.
+
+## Components
+
+| Component | Purpose |
+|---|---|
+| API Server | Central communication hub |
+| Scheduler | Assigns Pods to worker nodes |
+| Controller Manager | Maintains desired cluster state |
+| etcd | Stores cluster configuration and state |
+
+## Control Plane Node
+
+| Hostname | IP Address |
+|---|---|
+| k8s-master | 192.168.40.131 |
+
+---
+
+# Worker Nodes
+
+Worker nodes run application workloads.
+
+## Worker Node 1
+
+| Property | Value |
+|---|---|
+| Hostname | node1u |
+| IP Address | 192.168.40.132 |
+
+### Running Pods
+
+| Pod | Pod IP |
+|---|---|
+| nginx2 | 10.244.98.3 |
+| nginx123-1 | 10.244.98.11 |
+
+---
+
+## Worker Node 2
+
+| Property | Value |
+|---|---|
+| Hostname | node2u |
+| IP Address | 192.168.40.133 |
+
+### Running Pods
+
+| Pod | Pod IP |
+|---|---|
+| nginx123-2 | 10.244.166.65 |
+| nginx123-3 | 10.244.166.68 |
+
+---
+
+# Kubernetes Service Layer
+
+The cluster exposes workloads using a NodePort Service.
+
+| Property | Value |
+|---|---|
+| Service Name | nginx2-svc |
+| Type | NodePort |
+| ClusterIP | 10.111.82.4 |
+| NodePort | 32453 |
+| Selector | app=nginx |
+
+The Service routes traffic to Pods with matching labels.
+
+---
+
+# Calico CNI Networking
+
+The cluster uses Calico CNI for Pod networking.
+
+Calico enables:
+
+- Pod-to-Pod communication
+- Cross-node networking
+- Internal cluster routing
+
+Pod CIDR:
+
+```text
+10.244.0.0/16

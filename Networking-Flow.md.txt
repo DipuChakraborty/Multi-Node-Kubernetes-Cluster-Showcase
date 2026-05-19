@@ -1,0 +1,28 @@
+# Kubernetes Networking Flow
+
+## Overview
+
+This document explains how network traffic flows inside the Kubernetes cluster.
+
+---
+
+# External Traffic Entry
+
+External traffic enters the Kubernetes cluster through a NodePort Service.
+
+The NodePort exposes the application on a static port across all worker nodes.
+
+Traffic Flow:
+
+```text
+Client Browser / curl
+        ↓
+<Node-IP:192.168.40.132>:<NodePort:32453>
+        ↓
+Kubernetes NodePort Service
+┌────────────────────────────┐                 
+│ Kubernetes Service         │                 
+│ nginx2-svc                 │                
+│ ClusterIP: 10.111.82.4     │                 
+│ NodePort: 32453            │                 
+└────────────-───────────────│

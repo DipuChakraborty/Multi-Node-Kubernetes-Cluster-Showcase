@@ -1,0 +1,144 @@
+manifests/
+│
+├── pod/
+│   ├── nginx-pod.yaml
+│   ├── nginx-123.yaml
+│   └── nginx2-pod.yaml
+│
+├── service/
+│   ├── nginx2-svc.yaml
+│   ├── clusterip-service.yaml
+│   └── nodeport-service.yaml
+│
+├── deployment/
+│   ├── nginx123-deploy.yaml
+│   ├── nginx123-deploy-svc.yaml
+│   └── deployment-nodeport-service.yaml
+│
+└── scaling/
+    ├── deployment-scale-command.md
+    ├── replica-scaling-example.md
+    ├── scaling-validation.md
+    └── traffic-distribution-validation.md
+
+
+========================================================
+POD DIRECTORY
+========================================================
+
+Contains standalone Pod manifests created during Kubernetes workload testing.
+
+Files:
+
+1. nginx-pod.yaml
+- Basic Pod manifest
+- NGINX container deployment
+- Container port exposure
+- Pod networking test
+
+2. nginx-123.yaml
+- Pod manifest generated using:
+
+kubectl run nginx-123 --image=nginx -o yaml --dry-run=client
+
+- Demonstrates declarative YAML generation
+
+3. nginx2-pod.yaml
+- Pod with labels
+- Used for Service selector testing
+- Backend workload for Service exposure
+
+
+========================================================
+SERVICE DIRECTORY
+========================================================
+
+Contains Kubernetes Service manifests used for internal and external traffic exposure.
+
+Files:
+
+1. nginx2-svc.yaml
+- NodePort Service
+- Exposes nginx2 workload externally
+- Uses label selectors
+
+2. clusterip-service.yaml
+- Internal Service example
+- Demonstrates cluster-internal communication
+
+3. nodeport-service.yaml
+- NodePort exposure example
+- Demonstrates external access through worker node IPs
+
+
+========================================================
+DEPLOYMENT DIRECTORY
+========================================================
+
+Contains Deployment manifests used for scalable workload management.
+
+Files:
+
+1. nginx123-deploy.yaml
+- Deployment with multiple replicas
+- Demonstrates ReplicaSet management
+- Shows workload distribution across nodes
+
+2. nginx123-deploy-svc.yaml
+- Service manifest exposing Deployment Pods
+- Traffic distribution across backend replicas
+
+3. deployment-nodeport-service.yaml
+- NodePort Service connected to Deployment Pods
+- External traffic routing example
+
+
+========================================================
+SCALING DIRECTORY
+========================================================
+
+Contains scaling examples and traffic distribution validation.
+
+Files:
+
+1. deployment-scale-command.md
+
+Scaling example:
+
+kubectl scale deployment nginx123-depoy --replicas=5
+
+Demonstrates horizontal scaling.
+
+--------------------------------------------------------
+
+2. replica-scaling-example.md
+
+Explains:
+- Replica increase
+- Pod creation
+- Endpoint updates
+- Traffic redistribution
+
+--------------------------------------------------------
+
+3. scaling-validation.md
+
+Validation commands:
+
+kubectl get deployments
+kubectl get pods
+kubectl get endpoints
+
+Confirms scaling behavior.
+
+--------------------------------------------------------
+
+4. traffic-distribution-validation.md
+
+Traffic validation using Pod logs.
+
+Example:
+
+kubectl logs -f nginx123-depoy-xxxxx
+
+Confirms Kubernetes Service load balancing across multiple Pods.

@@ -1,0 +1,153 @@
+screenshots/
+│
+├── deployment-running.png
+├── service-endpoints.png
+├── nodeport-browser.png
+└── scaling-proof.png
+
+
+========================================================
+deployment-running.png
+========================================================
+
+Purpose:
+Shows the Kubernetes Deployment running successfully with multiple replicas.
+
+Recommended Screenshot Command:
+
+kubectl get deployments,pods -o wide
+
+What Should Be Visible:
+
+- Deployment name
+- Replica count
+- Running Pod status
+- Pod IP addresses
+- Worker node distribution
+
+Example:
+
+NAME                 READY   UP-TO-DATE   AVAILABLE
+nginx123-deploy      3/3     3            3
+
+NAME                                   READY   STATUS
+nginx123-deploy-xxxxx                  1/1     Running
+nginx123-deploy-yyyyy                  1/1     Running
+nginx123-deploy-zzzzz                  1/1     Running
+
+Why It Matters:
+
+Proves:
+- Deployment creation
+- Replica management
+- Multi-node scheduling
+- Healthy workload state
+
+
+========================================================
+service-endpoints.png
+========================================================
+
+Purpose:
+Shows Kubernetes Service endpoint mapping to backend Pods.
+
+Recommended Screenshot Command:
+
+kubectl get svc,endpoints -o wide
+
+What Should Be Visible:
+
+- Service name
+- ClusterIP
+- NodePort
+- Endpoint IPs
+- Backend Pod mapping
+
+Example:
+
+NAME                  TYPE       CLUSTER-IP
+nginx123-deploy-svc   NodePort   10.110.207.117
+
+ENDPOINTS
+10.244.98.11:80
+10.244.166.67:80
+10.244.166.68:80
+
+Why It Matters:
+
+Proves:
+- Service discovery
+- Endpoint registration
+- Traffic routing
+- Backend Pod association
+
+
+========================================================
+nodeport-browser.png
+========================================================
+
+Purpose:
+Shows successful external access through Kubernetes NodePort.
+
+Recommended Screenshot:
+
+Browser window displaying:
+
+http://<worker-node-ip>:30001
+
+Expected Result:
+
+Welcome to nginx!
+
+What Should Be Visible:
+
+- Browser URL
+- NodePort access
+- Successful application response
+
+Why It Matters:
+
+Proves:
+- External accessibility
+- NodePort functionality
+- End-to-end traffic routing
+- Working Kubernetes networking
+
+
+========================================================
+scaling-proof.png
+========================================================
+
+Purpose:
+Shows successful Deployment scaling operation.
+
+Recommended Screenshot Command:
+
+kubectl get deployments,pods
+
+What Should Be Visible:
+
+- Increased replica count
+- Newly created Pods
+- Running Pod status
+
+Example:
+
+kubectl scale deployment nginx123-deploy --replicas=5
+
+Output:
+
+deployment.apps/nginx123-deploy scaled
+
+Updated State:
+
+NAME                 READY
+nginx123-deploy      5/5
+
+Why It Matters:
+
+Proves:
+- Horizontal scaling
+- Dynamic Pod creation
+- Kubernetes self-management
+- Deployment scalability

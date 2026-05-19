@@ -1,0 +1,250 @@
+
+========================================================
+service-selector-issue.md
+========================================================
+
+# Kubernetes Service Selector Issue
+
+## Problem
+
+Failed to expose a Pod using a Kubernetes Service.
+
+Command used:
+
+kubectl expose pod nginx2 --name=nginx2-svc --port=8080 --target-port=80 --type=ClusterIP
+
+Error:
+
+error: couldn't retrieve selectors via --selector flag or introspection: the pod has no labels and cannot be exposed
+
+--------------------------------------------------------
+
+## Root Cause
+
+Kubernetes Services route traffic using labels and selectors.
+
+The Pod nginx2 was created without labels, so the Service could not determine which Pods should receive traffic.
+
+Pod details:
+
+kubectl describe pod nginx2
+
+Output:
+
+Labels: <none>
+
+Because no labels existed, Kubernetes could not automatically generate a Service selector.
+
+--------------------------------------------------------
+
+## Solution
+
+Added labels to the Pod.
+
+Command:
+
+kubectl label pod nginx2 app=nginx
+
+Verification:
+
+kubectl get pods --show-labels
+
+Output:
+
+nginx2   1/1   Running   0   app=nginx
+
+--------------------------------------------------------
+
+## Result
+
+Successfully created the Service after labels were added.
+
+Validation:
+
+kubectl get svc
+kubectl get endpoints
+
+Traffic routing started working correctly.
+
+
+========================================================
+pod-label-mismatch.md
+========================================================
+
+# Kubernetes Pod Label Mismatch
+
+## Problem
+
+The Kubernetes Service was running but traffic was not reaching backend Pods.
+
+The Service selector did not match Pod labels.
+
+--------------------------------------------------------
+
+## Investigation
+
+Checked Service selector:
+
+kubectl describe svc nginx2-svc
+
+Selector:
+
+app=nginx
+
+Checked Pod labels:
+
+kubectl get pods --show-labels
+
+Observed mismatch between Service selector and Pod labels.
+
+--------------------------------------------------------
+
+## Root Cause
+
+Kubernetes Services only route traffic to Pods with matching labels.
+
+If labels do not match:
+
+- Endpoints are not created
+- Traffic forwarding fails
+- Backend Pods receive no requests
+
+--------------------------------------------------------
+
+## Solution
+
+Updated Pod labels to match the Service selector.
+
+Example:
+
+kubectl label pod nginx2 app=nginx
+
+Validation:
+
+kubectl get endpoints
+
+Expected Result:
+
+Backend Pod IPs appeared as Service endpoints.
+
+--------------------------------------------------------
+
+## Key Learning
+
+Labels and selectors are critical components of Kubernetes networking.
+
+Incorrect label configuration prevents Services from routing traffic to workloads.
+
+
+========================================================
+nodeport-debugging.md
+========================================================
+
+# Kubernetes NodePort Debugging
+
+## Problem
+
+Application was not accessible externally using NodePort.
+
+Example access:
+
+http://<worker-node-ip>:32453
+
+Connection initially failed.
+
+--------------------------------------------------------
+
+## Investigation Steps
+
+1. Verified Service status
+
+Command:
+
+kubectl get svc
+
+Checked:
+
+- Service type
+- NodePort assignment
+- ClusterIP
+
+--------------------------------------------------------
+
+2. Verified backend Pods
+
+Command:
+
+kubectl get pods -o wide
+
+Checked:
+
+- Pod status
+- Pod IPs
+- Worker node placement
+
+--------------------------------------------------------
+
+3. Verified Service endpoints
+
+Command:
+
+kubectl get endpoints
+
+Confirmed backend Pod IPs were registered correctly.
+
+--------------------------------------------------------
+
+4. Verified Pod application response
+
+Command:
+
+kubectl exec -it nginx2 -- curl localhost
+
+Confirmed NGINX application was responding correctly inside the Pod.
+
+--------------------------------------------------------
+
+## Root Cause
+
+Potential causes identified:
+
+- Pod label mismatch
+- Missing endpoints
+- Service selector issue
+- Incorrect NodePort configuration
+- Pod application failure
+
+--------------------------------------------------------
+
+## Resolution
+
+Verified:
+
+- Service selector matched Pod labels
+- Endpoints existed correctly
+- Pods were healthy
+- NodePort Service was configured properly
+
+After validation, external traffic routing worked successfully.
+
+--------------------------------------------------------
+
+## Validation
+
+External access test:
+
+curl http://<worker-node-ip>:32453
+
+Result:
+
+NGINX welcome page returned successfully.
+
+--------------------------------------------------------
+
+## Key Learnings
+
+- NodePort depends on healthy backend Pods
+- Service selectors must match Pod labels
+- Endpoints must exist for traffic forwarding
+- Kubernetes Services route external traffic to backend workloads
+- Debugging should follow a layered validation process

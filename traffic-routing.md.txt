@@ -1,0 +1,9 @@
+Client Browser / curl
+        ↓
+NodePort :32453
+        ↓
+nginx2-svc Service
+        ↓
+Selector app=nginx
+        ↓
+Backend Pods
